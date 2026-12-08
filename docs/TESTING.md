@@ -50,3 +50,11 @@ For Final Cut Pro acceptance, open a test project and use **Leave files in place
 ## Bounded frame-duration variations
 
 Build 103 accepts small sample-duration differences on a continuous presentation timeline. Automated tests cover exact CFR, tolerated variations (including an uneven first frame), gaps, larger VFR variations and end-of-file rounding. All 89 tests passed with the optional real-media cases enabled. The real SSD folder produced one drag payload with 30 ranges from 19 LLC projects. Both FCPXML 1.9 and 1.14 payloads passed Apple's DTD validation. Native placement in Final Cut Pro still needs user acceptance, including checking start/end frames.
+
+## QuickTime edit lists and held screen-recording frames
+
+Build 105 fixes rejection of two supplied MOV recordings whose raw samples extend beyond the edited presentation duration. The probe validates contiguous source samples separately from the forward, non-retimed edit mapping. Exact multiples of the dominant frame duration are accepted as held frames.
+
+The complete Swift Testing regression passed 91 tests with the optional real-media cases enabled. Added tests cover raw-to-presentation edit coverage, missing source samples, negative ranges, gaps, retiming and held frames. Both provided LLC projects converted in Keyword Ranges and stringout modes. The real AppKit controller prepared all 23 segments together. Both native payload versions and all four exports passed Apple DTD validation. SHA-256 checks confirmed both source MOVs and both LLCs were unchanged.
+
+Release apps were built with Xcode 27.2 / Swift 6.4.2, targeting macOS 15.0 on x86_64 and arm64. The arm64 app launched locally. The Intel executable passed architecture, deployment-target and signature checks, and still needs a startup and receiving-app test on the Intel Mac with macOS 15.8.3. A new Final Cut Pro timeline drop was not performed. The packages use ad-hoc signing. The available Apple Development identity is insufficient for Developer ID distribution/notarization.

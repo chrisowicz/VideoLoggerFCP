@@ -18,7 +18,7 @@ The two-pane interface supports recording/segment multiselection, deterministic 
 - One progressive video track with CFR or small frame-duration variations, square pixels, video timeline starting at zero, standard 0/90/180/270° rotation without reflection/scaling.
 - Zero or one supported mono/stereo audio track starting at zero, integral sample rate.
 - Zero or one continuous supported 32/64-bit timecode track matching video fps; supported DF/NDF source TC.
-- Exact continuity validation. Minor variations require a dominant duration in at least 90% of samples and every sample within ±10% of that duration. Gaps, larger variations, format changes, retiming and unsupported edit lists are rejected.
+- Exact continuity validation. Minor variations require a dominant duration in at least 90% of samples and every sample within ±10% of that duration or an exact positive multiple for a held frame. Non-retimed QuickTime trims with a continuous target timeline are supported. Gaps, other duration patterns, format changes, retiming and invalid edit lists are rejected.
 - Complete Rec.709 and Rec.2020 SDR/HLG/PQ tags are described in FCPXML, including the HLG base layer of compatible Dolby Vision sources. Incomplete or unrecognized tags are left unspecified for FCP to inspect. Log remains blocked when detected. Original media carries its own metadata and is never transcoded.
 
 No full compatibility claim is made for iPhone HDR/VFR, spatial media, slow motion or untagged/mistagged video. Real-media and FCP verification remains necessary.

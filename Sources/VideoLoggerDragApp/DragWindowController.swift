@@ -281,7 +281,7 @@ final class DragWindowController: NSWindowController, NSTableViewDataSource, NST
                 self.prepared = result; self.dragView.count = result.payload.count; self.spinner.stopAnimation(nil)
                 self.statusLabel.stringValue = LF("Ready — segments: %1$@. Drag the blue panel to an Event or Final Cut Pro timeline.", String(describing: result.payload.count))
                 if result.usesTimingTolerance {
-                    self.statusLabel.stringValue += " " + L("Minor frame-duration variations were accepted. Ranges are aligned to the Final Cut Pro frame grid. Check the cuts after import.")
+                    self.statusLabel.stringValue += " " + L("Source frame timing and QuickTime edits were mapped to the Final Cut Pro frame grid. Check the cuts after import.")
                 }
             } catch {
                 guard !Task.isCancelled, let self, self.selectionRevision == revision else { return }

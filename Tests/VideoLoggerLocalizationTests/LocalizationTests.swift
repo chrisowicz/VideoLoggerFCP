@@ -45,7 +45,7 @@ struct LocalizationTests {
     @Test
     func catalogIsCompleteAndFormatsMatch() throws {
         let english = try table("en"), polish = try table("pl")
-        #expect(english.count == 168 && polish.count == english.count)
+        #expect(english.count == 171 && polish.count == english.count)
         #expect(Set(english.keys) == Set(polish.keys))
         let regex = try NSRegularExpression(pattern: "%[0-9]+\\$@")
         func placeholders(_ text: String) -> [String] {

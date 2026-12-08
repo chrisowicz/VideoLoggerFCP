@@ -37,8 +37,6 @@ enum SourceVideoValidation {
 /// Inspect the actual presentation timeline. Minor clock variations can share an FCP grid.
 struct VideoSampleTiming {
     private var counts: [FrameClock: Int64] = [:]
-    private var shortest: CMTime?
-    private var longest: CMTime?
     private(set) var endPTS = CMTime.zero
     private(set) var count: Int64 = 0
     var isVariable: Bool { counts.count > 1 }
@@ -50,24 +48,63 @@ struct VideoSampleTiming {
         }
         let clock = try FrameClock(numerator: duration.value, denominator: duration.timescale)
         counts[clock, default: 0] += 1
-        if shortest.map({ CMTimeCompare(duration, $0) < 0 }) ?? true { shortest = duration }
-        if longest.map({ CMTimeCompare(duration, $0) > 0 }) ?? true { longest = duration }
         count += 1
         endPTS = CMTimeAdd(presentationTime, duration)
     }
 
     func finish(trackDuration: CMTime) throws -> FrameClock {
         guard trackDuration.isNumeric, trackDuration.epoch == 0, CMTimeCompare(endPTS, trackDuration) == 0,
-              let shortest, let longest, let (clock, frequency) = counts.max(by: { $0.value < $1.value }) else {
+              let (clock, frequency) = counts.max(by: { $0.value < $1.value }) else {
             throw ConversionError(L("The track duration does not match complete frames; unsupported edit list or corrupt video."))
         }
-        // Require a dominant cadence and limit each frame to ±10% of its duration.
+        // Screen recordings can hold a frame for several exact grid intervals.
         let step = CMTime(value: clock.numerator, timescale: clock.denominator)
-        guard frequency >= count - count / 10,
-              CMTimeCompare(CMTimeMultiply(shortest, multiplier: 10), CMTimeMultiply(step, multiplier: 9)) >= 0,
-              CMTimeCompare(CMTimeMultiply(longest, multiplier: 10), CMTimeMultiply(step, multiplier: 11)) <= 0 else {
+        let compatible = counts.keys.allSatisfy { sample in
+            let duration = CMTime(value: sample.numerator, timescale: sample.denominator)
+            let nearStep = CMTimeCompare(CMTimeMultiply(duration, multiplier: 10), CMTimeMultiply(step, multiplier: 9)) >= 0
+                && CMTimeCompare(CMTimeMultiply(duration, multiplier: 10), CMTimeMultiply(step, multiplier: 11)) <= 0
+            let ticks = CMTimeConvertScale(duration, timescale: clock.denominator, method: .roundTowardZero)
+            let wholeSteps = ticks.isNumeric && ticks.value > 0 && ticks.value % clock.numerator == 0
+                && CMTimeCompare(ticks, duration) == 0
+            return nearStep || wholeSteps
+        }
+        guard frequency >= count - count / 10, compatible else {
             throw ConversionError(L("VFR exceeds the timing tolerance. Export and Drag & Drop are blocked."))
         }
         return clock
+    }
+}
+
+
+/// QuickTime edits map raw media time to the presentation timeline used by LLC and FCP.
+enum VideoTrackTimeline {
+    static func validate(_ mappings: [CMTimeMapping], track: CMTimeRange, rawDuration: CMTime) throws -> Bool {
+        guard track.isValid, track.start.isNumeric, track.duration.isNumeric,
+              track.start.epoch == 0, track.duration.epoch == 0, CMTimeCompare(track.start, .zero) == 0,
+              track.duration.value > 0, !mappings.isEmpty, rawDuration.isNumeric else {
+            throw ConversionError(L("Unsupported video edit list. A continuous timeline with forward, unretimed media ranges is required."))
+        }
+        var targetEnd = CMTime.zero
+        var sourceEnd = CMTime.zero
+        for mapping in mappings {
+            let source = mapping.source
+            let target = mapping.target
+            guard source.isValid, target.isValid,
+                  [source.start, source.duration, target.start, target.duration].allSatisfy({ $0.isNumeric && $0.epoch == 0 }),
+                  source.duration.value > 0, CMTimeCompare(source.duration, target.duration) == 0,
+                  CMTimeCompare(source.start, sourceEnd) >= 0, CMTimeCompare(target.start, targetEnd) == 0 else {
+                throw ConversionError(L("Unsupported video edit list. A continuous timeline with forward, unretimed media ranges is required."))
+            }
+            sourceEnd = CMTimeRangeGetEnd(source)
+            targetEnd = CMTimeRangeGetEnd(target)
+            guard CMTimeCompare(sourceEnd, rawDuration) <= 0 else {
+                throw ConversionError(L("The video edit list refers to missing source frames."))
+            }
+        }
+        guard CMTimeCompare(targetEnd, CMTimeRangeGetEnd(track)) == 0 else {
+            throw ConversionError(L("The track duration does not match complete frames; unsupported edit list or corrupt video."))
+        }
+        return mappings.count != 1 || !CMTimeRangeEqual(mappings[0].source, track)
+            || CMTimeCompare(rawDuration, track.duration) != 0
     }
 }

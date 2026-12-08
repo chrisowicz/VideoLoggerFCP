@@ -58,17 +58,14 @@ public struct AVFoundationMediaProbe: MediaProbing {
                 throw ConversionError(L("The video format changes within the recording."))
             }
         } while cursor.stepInPresentationOrder(byCount: 1) == 1
-        let clock = try timing.finish(trackDuration: timeRange.duration)
+        let edits = try await video.load(.segments)
+        let mappedTimeline = try VideoTrackTimeline.validate(edits.map(\.timeMapping), track: timeRange, rawDuration: timing.endPTS)
+        let clock = try timing.finish(trackDuration: timing.endPTS)
+        let needsFrameGrid = timing.isVariable || mappedTimeline
         let frameDuration = CMTime(value: clock.numerator, timescale: clock.denominator)
         // Limit ranges to complete grid frames inside the real file duration.
         var frameCount = timing.count
-        if timing.isVariable {
-            let editSegments = try await video.load(.segments)
-            guard editSegments.count == 1, let edit = editSegments.first, !edit.isEmpty,
-                  CMTimeRangeEqual(edit.timeMapping.source, timeRange),
-                  CMTimeRangeEqual(edit.timeMapping.target, timeRange) else {
-                throw ConversionError(L("The track duration does not match complete frames; unsupported edit list or corrupt video."))
-            }
+        if needsFrameGrid {
             let gridTicks = CMTimeConvertScale(timeRange.duration, timescale: clock.denominator, method: .roundTowardZero)
             frameCount = gridTicks.value / clock.numerator
             guard gridTicks.isNumeric, frameCount > 0 else { throw ConversionError(L("Invalid video frame duration.")) }
@@ -95,6 +92,9 @@ public struct AVFoundationMediaProbe: MediaProbing {
         var sourceStart: Int64 = 0
         var timecodeFormat = "NDF"
         if let track = timecodeTracks.first {
+            guard !mappedTimeline else {
+                throw ConversionError(L("Source timecode with a nonidentity video edit list is not supported."))
+            }
             guard try await track.load(.canProvideSampleCursors),
                   let tc = track.makeSampleCursor(presentationTimeStamp: .negativeInfinity),
                   CMTimeCompare(tc.presentationTimeStamp, .zero) == 0,
@@ -140,7 +140,7 @@ public struct AVFoundationMediaProbe: MediaProbing {
         return MediaMetadata(url: url, width: width, height: height, clock: clock, frameCount: frameCount,
                              audio: audio, colorSpace: colorSpace, sourceStartFrame: sourceStart,
                              timecodeFormat: timecodeFormat, rotationDegrees: rotation,
-                             irregularSourceDuration: timing.isVariable ? timeRange.duration.seconds : nil)
+                             irregularSourceDuration: needsFrameGrid ? timeRange.duration.seconds : nil)
     }
 
     static func decodeTimecode(_ data: Data, size: Int) throws -> Int64 {

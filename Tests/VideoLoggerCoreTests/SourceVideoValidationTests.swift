@@ -104,6 +104,45 @@ struct SourceVideoValidationTests {
         }
     }
 
+    @Test
+    func screenRecordingHeldFramesKeepTheDominantClock() throws {
+        var timing = VideoSampleTiming()
+        for ticks in Array(repeating: 100, count: 99) + [2600] {
+            try timing.append(presentationTime: timing.endPTS, duration: CMTime(value: Int64(ticks), timescale: 6000))
+        }
+        #expect(try timing.finish(trackDuration: timing.endPTS) == FrameClock(numerator: 1, denominator: 60))
+    }
+
+    @Test
+    func quickTimeCutsUseTheEditedTimelineDuration() throws {
+        func range(_ start: Int64, _ duration: Int64) -> CMTimeRange {
+            CMTimeRange(start: CMTime(value: start, timescale: 6000), duration: CMTime(value: duration, timescale: 6000))
+        }
+        let mappings = [
+            CMTimeMapping(source: range(0, 1200), target: range(0, 1200)),
+            CMTimeMapping(source: range(2100, 4888800), target: range(1200, 4888800))
+        ]
+        #expect(try VideoTrackTimeline.validate(mappings, track: range(0, 4890000),
+                                                rawDuration: CMTime(value: 4890900, timescale: 6000)))
+        #expect(throws: ConversionError.self) {
+            try VideoTrackTimeline.validate(mappings, track: range(0, 4890000),
+                                            rawDuration: CMTime(value: 4890000, timescale: 6000))
+        }
+        for mapping in [
+            CMTimeMapping(source: range(0, 100), target: range(0, 200)),
+            CMTimeMapping(source: range(0, 100), target: range(100, 100)),
+            CMTimeMapping(source: range(-100, 100), target: range(0, 100)),
+            CMTimeMapping(source: .invalid, target: range(0, 100))
+        ] {
+            #expect(throws: ConversionError.self) {
+                try VideoTrackTimeline.validate([mapping], track: range(0, 100),
+                                                rawDuration: CMTime(value: 100, timescale: 6000))
+            }
+        }
+        #expect(try !VideoTrackTimeline.validate([CMTimeMapping(source: range(0, 100), target: range(0, 100))],
+                                                track: range(0, 100), rawDuration: CMTime(value: 100, timescale: 6000)))
+    }
+
     @Test(arguments: [0, 90, 180, 270])
     func allStandardRotationsAreRecognized(rotation: Int) throws {
         let transforms = [0: CGAffineTransform.identity, 90: CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 48, ty: 0),

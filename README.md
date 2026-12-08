@@ -32,7 +32,7 @@ LosslessCut is useful for reviewing long recordings and naming useful ranges. Vi
 
 MP4 and MOV with H.264 or HEVC/H.265, subject to AVFoundation support on the current computer. The engine validates every video presentation timestamp and frame duration. It supports CFR, small frame-duration variations, standard 0/90/180/270° rotation, square pixels and a single supported mono/stereo audio track.
 
-**The app accepts small timing variations in continuous clips.** It aligns ranges to the dominant frame grid and displays a notice. Larger VFR changes, gaps and explicitly flagged Log remain blocked. VideoLoggerFCP describes recognized Rec.709 and Rec.2020 SDR/HLG/PQ source color spaces, including the HLG base layer of compatible Dolby Vision media. For incomplete or unrecognized color metadata, it omits the color-space declaration so Final Cut Pro can inspect the original file. VideoLoggerFCP references the original recording without transcoding or forcing a color override. See [requirements](REQUIREMENTS.md) and [testing limits](docs/TESTING.md).
+**The app accepts small timing variations, held screen-recording frames and forward QuickTime trims in continuous clips.** It aligns ranges to the dominant frame grid and displays a notice. Larger VFR changes, gaps and explicitly flagged Log remain blocked. VideoLoggerFCP describes recognized Rec.709 and Rec.2020 SDR/HLG/PQ source color spaces, including the HLG base layer of compatible Dolby Vision media. For incomplete or unrecognized color metadata, it omits the color-space declaration so Final Cut Pro can inspect the original file. VideoLoggerFCP references the original recording without transcoding or forcing a color override. See [requirements](REQUIREMENTS.md) and [testing limits](docs/TESTING.md).
 
 There is no claim of full iPhone HDR/VFR compatibility. Real iPhone footage and Final Cut Pro playback need manual verification. JPEG, PNG and other still images are not supported as source media.
 
@@ -47,9 +47,14 @@ The build script produces separate packages for Intel (x86_64) and Apple Silicon
 
 ## Download and install
 
-Download published builds from [GitHub Releases](https://github.com/chrisowicz/VideoLoggerFCP/releases). The v1.0.0 assets are prepared locally for a later release; this preparation does not publish them.
+Download **VideoLoggerFCP 1.0.0, build 105** from [GitHub Releases](https://github.com/chrisowicz/VideoLoggerFCP/releases/tag/v1.0.0-build105).
 
-The prepared release asset is **VideoLoggerFCP-1.0.0-macOS-Intel.zip**, accompanied by a `.sha256` checksum file. Once published, download both files from the official GitHub Releases page, verify the checksum, extract the ZIP and copy **VideoLoggerFCP.app** to `/Applications` using Finder. Double-click the app for daily use.
+- [Apple Silicon — M-series Macs](https://github.com/chrisowicz/VideoLoggerFCP/releases/download/v1.0.0-build105/VideoLoggerFCP-1.0.0-build105-macOS-Apple-Silicon.zip)
+- [Intel Macs](https://github.com/chrisowicz/VideoLoggerFCP/releases/download/v1.0.0-build105/VideoLoggerFCP-1.0.0-build105-macOS-Intel.zip)
+
+Requires macOS 15 or later. Download the ZIP for your processor and its matching `.sha256` file from the release. Extract the ZIP, copy **VideoLoggerFCP.app** to `/Applications` using Finder, and double-click it.
+
+If macOS blocks the first launch, open **System Settings → Privacy & Security → Open Anyway** and confirm. macOS saves the exception for subsequent launches.
 
 The application is ad-hoc signed and **not notarized**. A downloaded copy may trigger Gatekeeper; follow [Apple's supported opening guidance](https://support.apple.com/en-gb/102445) only after verifying the source. Do not disable Gatekeeper globally.
 

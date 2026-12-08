@@ -15,8 +15,8 @@ esac
 [ "$#" -le 1 ] || { echo 'Usage: build-release.sh [x86_64|arm64]' >&2; exit 2; }
 [ ! -L "$target_parent" ] || { echo 'Refusing a symbolic link for the output directory.' >&2; exit 1; }
 build_directory="$project_directory/.build/release-$architecture"
-swift build --scratch-path "$build_directory" --configuration release --arch "$architecture" --product videologger-drag
-binary_directory=$(swift build --scratch-path "$build_directory" --configuration release --arch "$architecture" --show-bin-path)
+swift build --build-system native --scratch-path "$build_directory" --configuration release --arch "$architecture" --product videologger-drag
+binary_directory=$(swift build --build-system native --scratch-path "$build_directory" --configuration release --arch "$architecture" --show-bin-path)
 staging_directory=$(mktemp -d "$project_directory/.build/release-bundle.XXXXXX")
 trap 'rm -rf "$staging_directory"' EXIT HUP INT TERM
 app_directory="$staging_directory/VideoLoggerFCP.app"

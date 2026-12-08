@@ -149,7 +149,7 @@
 "The video format changes within the recording." = "The video format changes within the recording.";
 "Invalid video timestamps or a gap in the presentation timeline. Export and Drag & Drop are blocked." = "Invalid video timestamps or a gap in the presentation timeline. Export and Drag & Drop are blocked.";
 "VFR exceeds the timing tolerance. Export and Drag & Drop are blocked." = "VFR exceeds the timing tolerance. Export and Drag & Drop are blocked.";
-"Minor frame-duration variations were accepted. Ranges are aligned to the Final Cut Pro frame grid. Check the cuts after import." = "Minor frame-duration variations were accepted. Ranges are aligned to the Final Cut Pro frame grid. Check the cuts after import.";
+"Source frame timing and QuickTime edits were mapped to the Final Cut Pro frame grid. Check the cuts after import." = "Source frame timing and QuickTime edits were mapped to the Final Cut Pro frame grid. Check the cuts after import.";
 "Two versions of the same source are present in one selection." = "Two versions of the same source are present in one selection.";
 "Unknown option or missing value: %1$@" = "Unknown option or missing value: %1$@";
 "Unsupported .llc version: %1$@. Version 2 is supported." = "Unsupported .llc version: %1$@. Version 2 is supported.";
@@ -167,3 +167,6 @@
 "mediaFileName must contain only a filename; use --media for another location." = "mediaFileName must contain only a filename; use --media for another location.";
 "off" = "off";
 "⌘/⇧-click to select multiple recordings and segments. LLC times are checked against exact frames before dragging." = "⌘/⇧-click to select multiple recordings and segments. LLC times are checked against exact frames before dragging.";
+"Unsupported video edit list. A continuous timeline with forward, unretimed media ranges is required." = "Unsupported video edit list. A continuous timeline with forward, unretimed media ranges is required.";
+"The video edit list refers to missing source frames." = "The video edit list refers to missing source frames.";
+"Source timecode with a nonidentity video edit list is not supported." = "Source timecode with a nonidentity video edit list is not supported.";

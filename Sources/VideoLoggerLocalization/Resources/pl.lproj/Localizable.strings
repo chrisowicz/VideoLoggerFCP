@@ -149,7 +149,7 @@
 "The video format changes within the recording." = "Format wideo zmienia się wewnątrz materiału.";
 "Invalid video timestamps or a gap in the presentation timeline. Export and Drag & Drop are blocked." = "Nieprawidłowe znaczniki czasu lub przerwa w ścieżce wideo. Eksport i Drag & Drop zablokowano.";
 "VFR exceeds the timing tolerance. Export and Drag & Drop are blocked." = "Zmiany klatkażu VFR przekraczają tolerancję. Eksport i Drag & Drop zablokowano.";
-"Minor frame-duration variations were accepted. Ranges are aligned to the Final Cut Pro frame grid. Check the cuts after import." = "Zaakceptowano niewielkie różnice w długości klatek. Zakresy dopasowano do siatki klatek Final Cut Pro. Sprawdź cięcia po imporcie.";
+"Source frame timing and QuickTime edits were mapped to the Final Cut Pro frame grid. Check the cuts after import." = "Czasy klatek i edycje QuickTime dopasowano do siatki klatek Final Cut Pro. Sprawdź cięcia po imporcie.";
 "Two versions of the same source are present in one selection." = "Dwie wersje tego samego źródła w jednej selekcji.";
 "Unknown option or missing value: %1$@" = "Nieznana opcja lub brak wartości: %1$@";
 "Unsupported .llc version: %1$@. Version 2 is supported." = "Nieobsługiwana wersja .llc: %1$@. MVP obsługuje wersję 2.";
@@ -167,3 +167,6 @@
 "mediaFileName must contain only a filename; use --media for another location." = "mediaFileName musi być samą nazwą pliku; inną lokalizację podaj przez --media.";
 "off" = "wyłączony";
 "⌘/⇧-click to select multiple recordings and segments. LLC times are checked against exact frames before dragging." = "⌘/⇧-klik: wiele nagrań i segmentów. Czasy LLC; dokładne klatki sprawdzamy dopiero przed przeciągnięciem.";
+"Unsupported video edit list. A continuous timeline with forward, unretimed media ranges is required." = "Nieobsługiwana lista edycji wideo. Wymagana jest ciągła oś czasu z zakresami źródłowymi bez zmiany prędkości i odwracania kolejności.";
+"The video edit list refers to missing source frames." = "Lista edycji wideo odwołuje się do brakujących klatek źródłowych.";
+"Source timecode with a nonidentity video edit list is not supported." = "Źródłowy timecode w połączeniu z listą edycji zmieniającą czas wideo nie jest obsługiwany.";

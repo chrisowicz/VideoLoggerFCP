@@ -1,3 +1,5 @@
+> Build 105 (2026-12-08) adds validated QuickTime edit-list and held-frame support. The release includes Intel and Apple Silicon downloads. All 91 tests passed, including real-media integration. See TESTING.md for verification limits and RELEASING.md for packaging.
+
 > Updated 2026-11-04: build 101 adds native PL/EN localization (168 keys), a real English demonstration screenshot and verified v1.0.0 Intel ZIP/SHA-256 assets. Current regression: 81 PASS, 2 optional real-media SKIP (83 definitions). See LOCALIZATION.md and RELEASING.md. Historical 1.0 preparation results below remain scoped to the initial build.
 
 # VideoLoggerFCP 1.0 release preparation
